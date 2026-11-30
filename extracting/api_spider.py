@@ -196,6 +196,14 @@ class SingleAPISpider(scrapy.Spider):
     def parse(self, response):
         """Same as APISpider.parse_api."""
         try:
+            # Check if response has content
+            if not response.text or not response.text.strip():
+                self.logger.error(f"❌ Empty response from {response.meta['source_name']}")
+                return
+            
+            # Log response details for debugging
+            self.logger.info(f"Response length: {len(response.text)} chars, status: {response.status}")
+            
             data = json.loads(response.text)
             
             if 'parse' in data:

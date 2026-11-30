@@ -4,6 +4,252 @@
 
 sources:
   # --- RSS FEEDS (Specialized) ---
+  religionistika_muni:
+    name: "Religionistika MU (Novinky)"
+    domain: "religionistika.phil.muni.cz"
+    url: "https://religionistika.phil.muni.cz/rss"
+    enabled: true
+    type: "rss"
+    output_csv: "export/csv/religionistika_muni_rss_raw.csv"
+    delay: 2
+  
+  dingir_main:
+    name: "Dingir.cz (Main RSS)"
+    domain: "dingir.cz"
+    url: "https://www.dingir.cz/"
+    enabled: false # RSS feed not available (404)
+    type: "rss"
+    output_csv: "export/csv/dingir_main_rss_raw.csv"
+    delay: 2
+  
+  apologet:
+    name: "Apologet.cz (RSS Feed)"
+    domain: "apologet.cz"
+    url: "https://www.apologet.cz/?feed=rss2"
+    enabled: true
+    type: "rss"
+    output_csv: "export/csv/apologet_rss_raw.csv"
+    delay: 2
+
+  sekty_tv:
+    name: "Sekty.TV (RSS Feed)"
+    description: "Specialist website about cults and religious movements in CZ"
+    domain: "sekty.tv"
+    url: "https://sekty.tv/feed/"
+    enabled: true
+    type: "rss"
+    selectors:
+      item: "item"
+      title: "title::text"
+      link: "link::text"
+      content: "content:encoded::text"
+      date: "pubDate::text"
+      author: "dc:creator::text"
+    output_csv: "export/csv/sekty_tv_rss_raw.csv"
+    delay: 2
+
+  sekty_tv_web:
+    name: "Sekty.TV (Web Scraping)"
+    description: "Web scraper for sekty.tv with full article extraction"
+    domain: "sekty.tv"
+    url: "https://sekty.tv/"
+    enabled: true
+    type: "web"
+    selectors:
+      article: "article.post, div.post.entry"
+      title: "h3.feature-posts-title a::text, h2 a::text, h3 a::text"
+      link: "h3.feature-posts-title a::attr(href), h2 a::attr(href)"
+      excerpt: ".entry-excerpt::text, p::text"
+      date: "time::attr(datetime)"
+      author: ".author::text, .post-author::text"
+      categories: "a[rel='category tag']::text"
+    output_csv: "export/csv/sekty_tv_web_raw.csv"
+    delay: 3
+    max_pages: 5  # Limit pagination to prevent excessive scraping
+
+  sekty_cz:
+    name: "Sekty.cz"
+    description: "Information portal on new religious movements"
+    domain: "sekty.cz"
+    url: "https://sekty.cz/novinky/feed/"
+    enabled: false # Returns 403 Forbidden (bot/crawler detection via ATS)
+    type: "rss"
+    selectors:
+      item: "item"
+      title: "title::text"
+      link: "link::text"
+      content: "content:encoded::text"
+      date: "pubDate::text"
+    output_csv: "export/csv/sekty_cz_rss_raw.csv"
+    delay: 2
+
+  info_dingir:
+    name: "Dingir.cz (RSS Feed)"
+    description: "Expert website dedicated to new religious movements"
+    domain: "info.dingir.cz"
+    url: "https://info.dingir.cz/feed/"
+    enabled: true
+    type: "rss"
+    selectors:
+      item: "item"
+      title: "title::text"
+      link: "link::text"
+      content: "content:encoded::text"
+      date: "pubDate::text"
+    output_csv: "export/csv/info_dingir_rss_raw.csv"
+    delay: 2
+
+  pastorace:
+    name: "Pastorace.cz (RSS Feed)"
+    description: "Pastoral care articles on cults"
+    domain: "pastorace.cz"
+    url: "https://www.pastorace.cz/rss/canal.xml"
+    enabled: true
+    type: "rss"
+    selectors:
+      item: "item"
+      title: "title::text"
+      link: "link::text"
+      content: "description::text"
+      date: "pubDate::text"
+    output_csv: "export/csv/pastorace_rss_raw.csv"
+    delay: 2
+
+  vira_cz:
+    name: "Vira.cz (RSS Feed)"
+    description: "Religious portal providing general Christian perspectives and news"
+    domain: "vira.cz"
+    url: "https://www.vira.cz/rss/canal.xml"
+    enabled: true
+    type: "rss"
+    selectors:
+      item: "item"
+      title: "title::text"
+      link: "link::text"
+      # Note: vira.cz usually provides summary in 'description'
+      content: "description::text" 
+      date: "pubDate::text"
+    output_csv: "export/csv/vira_cz_rss_raw.csv"
+    delay: 2  
+  
+  justice:
+    name: "Ministerstvo spravedlnosti - Aktuality"
+    domain: "justice.cz"
+    url: "https://msp.gov.cz/web/msp"
+    enabled: false # RSS feed not found; site uses Liferay without public RSS
+    type: "rss"
+    output_csv: "export/csv/justice_rss_raw.csv"
+    delay: 2
+
+  # --- RSS FEEDS (Mainstream Media) ---
+  denik_cz:
+    name: "Deník.cz (RSS Feed)"
+    domain: "denik.cz"
+    url: "https://www.denik.cz/rss/zpravy.html"
+    enabled: true
+    type: "rss"
+    output_csv: "export/csv/denik_cz_rss_raw.csv"
+    delay: 2
+  
+  idnes_domaci:
+    name: "iDNES.cz - Domaci"
+    domain: "idnes.cz"
+    url: "https://servis.idnes.cz/rss.aspx?c=domaci"
+    enabled: true
+    type: "rss"
+    output_csv: "export/csv/idnes_domaci_rss_raw.csv"
+    delay: 2
+  
+  idnes_sekty:
+    name: "iDNES.cz - Sekty, kulty, mesiáši"
+    description: "Archive section dedicated to cults and religious movements"
+    domain: "idnes.cz"
+    url: "https://www.idnes.cz/zpravy/archiv/sekty-kulty-mesiasi.K64268"
+    enabled: true
+    type: "web"
+    output_csv: "export/csv/idnes_sekty_raw.csv"
+    delay: 3
+  
+  ct24_domaci:
+    name: "ČT24 - Domaci"
+    domain: "ct24.ceskatelevize.cz"
+    url: "https://ct24.ceskatelevize.cz/rss/domaci"
+    enabled: true
+    type: "rss"
+    output_csv: "export/csv/ct24_domaci_rss_raw.csv"
+    delay: 2
+
+  seznam_zpravy:
+    name: "Seznam Zpravy (RSS Feed)"
+    domain: "seznamzpravy.cz"
+    url: "https://www.seznamzpravy.cz/rss"
+    enabled: true
+    type: "rss"
+    output_csv: "export/csv/seznam_zpravy_rss_raw.csv"
+    delay: 2
+  
+  irozhlas:
+    name: "iRozhlas.cz (RSS Feed)"
+    domain: "irozhlas.cz"
+    url: "https://www.irozhlas.cz/rss/irozhlas"
+    enabled: true
+    type: "rss"
+    output_csv: "export/csv/irozhlas_rss_raw.csv"
+    delay: 2
+
+  aktualne:
+    name: "Aktualne.cz (RSS Feed)"
+    domain: "aktualne.cz"
+    url: "https://www.aktualne.cz/rss/"
+    enabled: true
+    type: "rss"
+    output_csv: "export/csv/aktualne_rss_raw.csv"
+    delay: 2
+
+  forum24:
+    name: "Forum24.cz (RSS Feed)"
+    domain: "forum24.cz"
+    url: "https://www.forum24.cz/feed/"
+    enabled: true
+    type: "rss"
+    output_csv: "export/csv/forum24_rss_raw.csv"
+    delay: 2
+
+  denik_alarm:
+    name: "Denik Alarm (RSS Feed)"
+    domain: "denikalarm.cz"
+    url: "https://denikalarm.cz/feed/"
+    enabled: true
+    type: "rss"
+    output_csv: "export/csv/denik_alarm_rss_raw.csv"
+
+  blesk:
+    name: "Blesk.cz (RSS Feed)"
+    domain: "blesk.cz"
+    url: "https://www.blesk.cz/rss"
+    enabled: true
+    type: "rss"
+    output_csv: "export/csv/blesk_rss_raw.csv"
+  
+  medium_seznam:
+    name: "Médium.cz (RSS Feed)"
+    domain: "medium.seznam.cz"
+    url: "https://medium.seznam.cz/rss"
+    enabled: true
+    type: "rss"
+    output_csv: "export/csv/medium_seznam_rss_raw.csv"
+    delay: 2
+
+  medium_seznam_rss:
+    name: "Medium Seznam (RSS Feed)"
+    description: "Blogging platform by Seznam.cz featuring diverse opinion pieces and articles"
+    domain: "medium.seznam.cz"
+    url: "https://www.seznam.cz/zdroj/4123-medium/rss"
+    enabled: true
+    type: "rss"
+    output_csv: "export/csv/medium_seznam2_rss_raw.csv"
+    delay: 2
+
   
   # --- WEB SCRAPING & DYNAMIC SOURCES ---
   medium_seznam_web:
@@ -54,7 +300,7 @@ sources:
     name: "Sociologicky ustav AVCR (MediaWiki API)"
     domain: "rg-encyklopedie.soc.cas.cz"
     url: "https://rg-encyklopedie.soc.cas.cz/api.php"
-    enabled: true
+    enabled: false # Disabled: needs specific article list + api_params configured
     type: "api"
     acquisition:
       method: "api"
@@ -67,6 +313,12 @@ sources:
         format: "json"
         srlimit: 5
     output_csv: "export/csv/soccas_api_raw.csv"
+    # Example api_params needed:
+    # api_params:
+    #   action: "parse"
+    #   page: "Article_Name"
+    #   format: "json"
+    #   prop: "wikitext"
 
   wikipedia:
     name: "Wikipedia (Czech)"
@@ -132,8 +384,10 @@ content_filters:
   exclude_keywords: ["sport", "film", "počasí"]
 
 # Centralized keywords configuration for all spiders, API scrapers and NLP modules
+# IMPORTANT: Must be defined BEFORE document_validation to use YAML anchor
 keywords:
-  required: [
+  # Unified religious keywords list - shared across RSS filtering, PDF validation, and NLP
+  required: &religious_keywords [
     "sekta",
     "kult",
     "destruktivní kult",
@@ -163,7 +417,78 @@ keywords:
     "NDH",
     "nové duchovní hnutí",
     "nová duchovní hnutí",
-    "nové spirituální hnutí"
+    "nové spirituální hnutí",
+    "hnutí",
+    "církev",
+    "náboženství",
+    "náboženský",
+    "duchovní",
+    "religiozní",
+    "spirituální",
+    "věřící",
+    "bratrstvo",
+    "společenství",
+    "uctívání",
+    # Fuzzy/broader keywords for flexible PDF validation
+    "astrologie",
+    "astrologický",
+    "okultismus",
+    "okultní",
+    "meditace",
+    "meditovat",
+    "jóga",
+    "jogín",
+    "ášram",
+    "guru",
+    "mystika",
+    "mystický",
+    "ezoterik",
+    "esoterický",
+    "spiritismus",
+    "spiritistický",
+    "parapsychologie",
+    "parapsychologický",
+    "reinkarnace",
+    "převtělení",
+    "karma",
+    "karmický",
+    "čakra",
+    "čakry",
+    "tantra",
+    "tantrický",
+    "šaman",
+    "šamanismus",
+    "šamanský",
+    "buddhismus",
+    "buddhista",
+    "hinduismus",
+    "hinduista",
+    "islám",
+    "muslimský",
+    "křesťanství",
+    "křesťanský",
+    "judaismus",
+    "židovský",
+    "teologie",
+    "teologický",
+    "věrouka",
+    "dogma",
+    "dogmatický",
+    "apokalypsa",
+    "mesiáš",
+    "prorok",
+    "proroctví",
+    "věštění",
+    "jasnovidectví",
+    "jasnovidec",
+    "modlitba",
+    "rituál",
+    "obřad",
+    "transcendence",
+    "transcendentální",
+    "osvícení",
+    "nirvána",
+    "samsára"
   ]
   exclude: [
     "film",
@@ -190,7 +515,6 @@ keywords:
     # List of known new religious movements (with diacritics - single source of truth)
     new_religious_movements:
       - "AROPAL"
-      - "Alan Jarkovský"
       - "AllatRa"
       - "Anastasianismus"
       - "Anthroposofická společnost"
@@ -229,6 +553,7 @@ keywords:
       - "Církev univerzální a vítězná"
       - "Církev všech světů"
       - "Dohnalité"
+      - "Diabasis"
       - "Država Československo"
       - "Dvanáct kmenů"
       - "Děti Boží"
@@ -257,7 +582,6 @@ keywords:
       - "Imanuelité"
       - "Ista"
       - "Jarilo"
-      - "Jedi"
       - "Ježíšova armáda"
       - "Jóga v denním životě"
       - "Kemetismus"
@@ -266,6 +590,7 @@ keywords:
       - "Kosmické bratrstvo"
       - "Kristadelfiáni"
       - "Kruh přátel Bruna Gröninga"
+      - "Kuřimská komunita"
       - "Kutnohorská sekta"
       - "Kuřimská sekta"
       - "Křesťanská věda"
@@ -273,6 +598,7 @@ keywords:
       - "LaVeyův satanismus"
       - "Lectorium Rosicrucianum"
       - "Loving Hut"
+      - "Malá atlantida"
       - "Mezinárodní škola Zlatého růžového kříže"
       - "Mlýn Radunka"
       - "Místní církve"
@@ -344,6 +670,21 @@ keywords:
       - "Škola ekonomické vědy"
       - "Život v Radosti"
       - "Život v srdci"
+    # Movement aliases for fuzzy matching (movement_name -> [aliases for matching])
+    movement_aliases:
+      "AllatRa": ["Hnutí AllatRa", "Hnuti Allatra"]
+      "Anastasianismus": ["Anastasia", "Hnutí Anastasia", "Anastasians"]
+      "Církev Ježíša Krista Svatých posledních dnů": ["Mormoni", "LDS", "Mormons"]
+      "Církev sjednocení": ["Mun", "Munisté", "Moonies", "Unification Church"]
+      "Děti Boží": ["Children of God", "The Family"]
+      "Fa-lun-kung": ["Falun Gong", "Hnutí Fa-lun-kung"]
+      "Hnutí Hare Kršna": ["ISKCON", "Hare Kršna", "Hare Krishna", "International Society for Krishna Consciousness"]
+      "Osho": ["Bhagwan", "Rajneesh", "Bhagwan Shree Rajneesh"]
+      "Scientologická církev": ["Scientologie", "Právev scientologie", "Scientology"]
+      "Svědkové Jehovovi": ["Jehovah's Witnesses", "JW"]
+      "Transcendentální meditace": ["TM", "Transcendental Meditation"]
+      "Universe People": ["Vesmírní lidé", "Cosmic People"]
+      "Vesmírní lidé": ["Universe People", "Cosmic People"]
   # Movement aliases for fuzzy matching (movement_name -> [aliases for matching])
   movement_aliases:
     "AROPAL": ["Aropal", "Hnutí AROPAL"]
@@ -524,4 +865,36 @@ keywords:
     'činnost\\s+zahájena\\s+v\\s+roce\\s+(\\d{4})',
     'registrován[aáoý]\\s+v\\s+(?:ČR|České\\s+republice)\\s+v\\s+roce\\s+(\\d{4})',
     'zaregistrován[ao]?\\s+dne\\s+\\d{1,2}\\.\\s*\\d{1,2}\\.\\s*(\\d{4})'
+  ]
+
+# Document validation settings for PDF/DOC imports
+document_validation:
+  # Uses unified keywords list from keywords.required (via YAML anchor)
+  czech_religious_keywords: *religious_keywords
+  
+  # Minimum word count for documents
+  min_word_count: 50
+  
+  # Minimum text length in characters
+  min_text_length: 100
+  exclude: [
+    "film",
+    "seriál",
+    "videohra",
+    "pc hra",
+    "hudební skupina",
+    "kapela",
+    "album",
+    "počítačová hra",
+    "politika",
+    "politiky",
+    "politické",
+    "volby"
+  ]
+  exclude_context_patterns: [
+    'recenze\\s+filmu',
+    'hra\\s+roku',
+    'herní\\s+recenze',
+    'soundtrack',
+    'trailer'
   ]

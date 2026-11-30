@@ -8,7 +8,7 @@ from sqlalchemy.orm import selectinload
 from database.db_loader import DBConnector, Article, SourceType
 from datetime import datetime
 import logging
-from typing import List, Optional, Dict, Tuple
+from typing import List, Optional, Dict, Tuple, cast
 import re
 import hashlib
 import shutil
@@ -23,6 +23,7 @@ class DocumentsToDatabase:
         self.db = DBConnector()
         self.session = self.db.get_session()
         self.setup_logging()
+        self._load_validation_config()
         self.last_skip_reason = None
 
     def setup_logging(self):
@@ -298,23 +299,23 @@ class DocumentsToDatabase:
         errors = []
         warnings = []
 
-        if not text or len(text.strip()) < 100:
-            errors.append("Extracted text too short or empty")
+        if not text or len(text.strip()) < self.min_text_length:
+            errors.append(f"Extracted text too short or empty (< {self.min_text_length} chars)")
             return False, errors
 
         word_count = self.calculate_word_count(text)
         
-        # Check minimum word count (at least 50 words)
-        if word_count < 50:
-            errors.append(f"Text too short ({word_count} words, minimum 50)")
+        # Check minimum word count
+        if word_count < self.min_word_count:
+            errors.append(f"Text too short ({word_count} words, minimum {self.min_word_count})")
             return False, errors
 
-        # Check for Czech/religious content keywords
-        czech_keywords = ['sekta', 'hnutí', 'církev', 'náboženství', 'duchovní', 'religiozní', 'krčem', 'spirituální']
-        has_relevant_content = any(keyword in text.lower() for keyword in czech_keywords)
+        # Check for Czech/religious content keywords (loaded from config)
+        text_lower = text.lower()
+        has_relevant_content = any(keyword in text_lower for keyword in self.czech_keywords)
 
         if not has_relevant_content:
-            errors.append("Content doesn't appear to be relevant (missing Czech/religious keywords)")
+            errors.append(f"Content doesn't appear to be relevant (missing keywords: {', '.join(self.czech_keywords[:5])}...)")
             return False, errors
 
         # Check for excessive non-text content (OCR noise)
@@ -388,7 +389,7 @@ class DocumentsToDatabase:
 
             # Try to match to a known movement
             matched_movement_id = self.match_movement(text)
-            if matched_movement_id:
+            if matched_movement_id is not None:
                 self.logger.info(f"  ✓ Matched to movement ID: {matched_movement_id}")
             else:
                 # Get default "Unidentified" movement ID from database
@@ -396,12 +397,12 @@ class DocumentsToDatabase:
                 default = self.session.query(Movement).filter_by(
                     canonical_name="Neidentifikované hnutí"
                 ).first()
-                matched_movement_id = default.id if default else None
-                if matched_movement_id:
+                matched_movement_id = cast(int, default.id) if default is not None else None
+                if matched_movement_id is not None:
                     self.logger.info(f"  ℹ️  No specific movement match, using default (ID: {matched_movement_id})")
                 else:
                     self.logger.warning(f"  ⚠️  No movement match and no default movement available - skipping")
-                    return None
+                    return False
 
             # Create article record from academic document
             article = Article(
